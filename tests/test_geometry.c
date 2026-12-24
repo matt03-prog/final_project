@@ -62,6 +62,45 @@ static int check_safe_mod(const geometry_t *g) {
     return EXIT_SUCCESS;
 }
 
+//controllo che lexi e inverse_lexi siano corretti
+static int check_lexi(const geometry_t *g, const int *x_test, int I_test){
+    int x[g->D]; 
+    inverse_lexi(g, I_test, x);
+    for (int i = 0; i < g->D; i++) {
+        if (x[i] != x_test[i]) {
+            fprintf(stderr, "Error: inverse_lexi does not work.\n");
+            return EXIT_FAILURE;
+        }
+    }
+    
+    int I = lexi(g, x_test);
+    if (I != I_test) {
+        fprintf(stderr, "Error: lexi does not work.\n");
+        return EXIT_FAILURE;
+    }
+
+    for (int J = 0; J < g->N_tot; J++) {
+        inverse_lexi(g, J, x);
+
+        for (int k = 0; k < g->D; k++) {
+            if (x[k] < 0 || x[k] >= g->N[k]) {
+                fprintf(stderr, "Error: inverse_lexi returns values out of bound.\n");
+                return EXIT_FAILURE;
+            }
+        }
+
+        I = lexi(g, x);
+
+        if (J != I) {
+            fprintf(stderr, "Error: lexi(inverse_lexi(J))!= J.\n");
+            return EXIT_FAILURE;
+        }
+    }
+
+    printf("Lexicographic indexing successfully validated.\n");
+    return EXIT_SUCCESS;
+}
+
 
 int main(void) {
 
@@ -70,6 +109,8 @@ int main(void) {
     const int D = 2;
     const int N[] = {7, 11};
     const int N_tot = 77;
+    const int x_test[] = {3, 5};
+    const int I_test = 38;
 
     // Creazione della geometria
     create_geometry(&g, D);
@@ -102,6 +143,12 @@ int main(void) {
 
     // Verifica delle condizioni periodiche
     if (check_safe_mod(&g) != EXIT_SUCCESS) {
+        destroy_geometry(&g);
+        return EXIT_FAILURE;
+    }
+
+    //controllo funzionamento lexi e inverse_lexi
+    if (check_lexi(&g, x_test, I_test) != EXIT_SUCCESS) {
         destroy_geometry(&g);
         return EXIT_FAILURE;
     }

@@ -11,7 +11,7 @@ void create_geometry(geometry_t *g, int D);
 void set_geometry(geometry_t *g, const int *N);
 void destroy_geometry(geometry_t *g);
 int safe_mod(int x, int N, int c_i);
-int lexi(const int *x, const geometry_t *g);
-void inverse_lexi(int index, const geometry_t *g, int *x_new);
+int lexi(const geometry_t *g, const int *x);
+void inverse_lexi(const geometry_t *g, int index, int *x_new);
 
 #endif

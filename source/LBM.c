@@ -264,8 +264,8 @@ void time_evolution(LBM_t *lbm, fields_t *fields, geometry_t *geometry, int n_st
                 pop_buff_stream[J] = pop_buff_coll[J] + op_BGK(lbm->pop_equilibrium,pop_buff_coll,J,tau);
 
                 //Mi prendo le coordinate dell'indice spaziale I
-                double *x = (double *)malloc(D * sizeof(double));
-                inverse_lexi(I,geometry,x);
+                int *x = (double *)malloc(D * sizeof(double));
+                inverse_lexi(geometry, I, x);
 
                 //Qui applichiamo x' = x + c_i * dt
                 double delta_t = lbm->delta_t;
@@ -276,7 +276,7 @@ void time_evolution(LBM_t *lbm, fields_t *fields, geometry_t *geometry, int n_st
 
                 }
 
-                int I_new = lexi(x,geometry);
+                int I_new = lexi(geometry, x);
                 int J_new = i + I_new*Q;
 
                 //streaming

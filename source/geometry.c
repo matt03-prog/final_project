@@ -113,7 +113,7 @@ int safe_mod(int x, int N, int c_i) {
     return x_new;
 }
 
-int lexi(const int *x, const geometry_t *g){
+int lexi(const geometry_t *g, const int *x){
     if (x == NULL || g == NULL || g->N == NULL || g->D < 1) {
         fprintf(stderr, "Error: memory not allocated, check allocation or initialization.\n");
         exit(EXIT_FAILURE);
@@ -135,14 +135,14 @@ int lexi(const int *x, const geometry_t *g){
     return I;
 }
 
-void inverse_lexi(int index, const geometry_t *g, int *x_new){
-    if (g == NULL || x_new == NULL || g->N == NULL ||  index < 0 || index >= g->N_tot) {
+void inverse_lexi(const geometry_t *g, int index, int *x){
+    if (g == NULL || x == NULL || g->N == NULL ||  index < 0 || index >= g->N_tot) {
         fprintf(stderr, "Error: memory not allocated, check allocation or initialization or index out of bound.\n");
         exit(EXIT_FAILURE);
     }   
     int i = index;
     for (int j = 0; j < g->D; j++) {
-        x_new[j] = i % g->N[j];
+        x[j] = i % g->N[j];
         i /= g->N[j];
     }
 }
