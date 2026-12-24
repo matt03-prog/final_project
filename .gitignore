@@ -1,0 +1,28 @@
+# File generati dalla compilazione
+/build/
+
+# File oggetto
+*.o
+
+# Librerie statiche e dinamiche
+*.a
+*.so
+
+# Eseguibili
+a.out
+simulazione
+
+# File temporanei di Vim
+.*.sw?
+*~
+
+# File di debug
+*.dSYM/
+
+# File di macOS
+.DS_Store
+
+# File generati dalla compilazione CUDA
+*.ptx
+*.cubin
+*.fatbin
