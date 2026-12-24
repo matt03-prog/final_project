@@ -264,7 +264,7 @@ void time_evolution(LBM_t *lbm, fields_t *fields, geometry_t *geometry, int n_st
                 pop_buff_stream[J] = pop_buff_coll[J] + op_BGK(lbm->pop_equilibrium,pop_buff_coll,J,tau);
 
                 //Mi prendo le coordinate dell'indice spaziale I
-                int *x = (double *)malloc(D * sizeof(double));
+                int *x = (int *)malloc(D * sizeof(int));
                 inverse_lexi(geometry, I, x);
 
                 //Qui applichiamo x' = x + c_i * dt
