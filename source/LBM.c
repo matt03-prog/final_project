@@ -3,6 +3,7 @@
 #include "LBM.h"
 #include "geometry.h"
 #include "linalg.h"
+#include "fields.h"
 
 //Funzione che crea la struct LBM
 void create_LBM(int D, int Q, double tau, double delta_t, LBM_t *lbm){
@@ -190,7 +191,7 @@ void destroy_LBM(LBM_t *lbm){
 
 //Forma di f_i all'equilibrio
 
-void f_eq(fields_t *fields, LBM_t *lbm, geometry_t *g){
+void equilibrium(fields_t *fields, LBM_t *lbm, geometry_t *g){
 
     if ( fields == NULL || lbm == NULL ){
         fprintf(stderr, "Memory allocation failed or index out of bound!\n");
@@ -199,24 +200,22 @@ void f_eq(fields_t *fields, LBM_t *lbm, geometry_t *g){
 
     int Q = lbm->Q;	
     int D = lbm->D;
+    int N_tot = g->N_tot;
 
-    for(int I = 0; I < g->N_tot; I++){
-        double y = 0; 
+    for(int q = 0; q < Q; q++){ 
 
-        for( int k = 0; k < D; k++){
-            y += fields->u[I*D+k] * fields->u[I*D+k];
-        }
-
-        for(int i = 0; i < Q; i++){
-            double x = 0;  
+        for(int I = 0; I < N_tot; I++){
+            double x = 0;
+            double y = 0;
 
             for( int k = 0; k < D; k++){
-                x += lbm->c[i*D+k] * fields->u[I*D+k];
+                y += fields->u[I*D+k] * fields->u[I*D+k];
+                x += lbm->c[q*D+k] * fields->u[I*D+k];
             }
 
-            int J = i + Q*I;
+            int J = I + N_tot*q;
 
-            lbm->pop_equilibrium[J] = lbm->w[i] * fields->rho[I] * ( 1.0 + 3.0 * x + 4.5 * x * x - 1.5 * y );
+            lbm->pop_equilibrium[J] = lbm->w[q] * fields->rho[I] * ( 1.0 + 3.0 * x + 4.5 * x * x - 1.5 * y );
         }
     }
 }
@@ -245,7 +244,7 @@ void time_evolution(LBM_t *lbm, fields_t *fields, geometry_t *geometry, int n_st
         //calcolo dei fields e di pop_eq
 
         //qui ci metti il calcolo di rho e u
-        f_eq(fields,lbm, geometry); //aggiornamento della pop_equilibrium
+        equilibrium(fields,lbm, geometry); //aggiornamento della pop_equilibrium
 
         //collision + streaming
 
@@ -255,10 +254,10 @@ void time_evolution(LBM_t *lbm, fields_t *fields, geometry_t *geometry, int n_st
         double *pop_buff_stream = (double *)malloc(sizeof(double) * DIM);
         copy_vec(lbm_t->pop, pop_buff_stream, DIM);	
 
-        for (int i = 0; i < Q; i++){
+        for (int q = 0; q < Q; q++){
 
             for (int I = 0; I < N_tot; I++){
-                int J = i + I*Q;
+                int J = I + q*N_tot;
 
                 //collision con BGK
                 pop_buff_stream[J] = pop_buff_coll[J] + op_BGK(lbm->pop_equilibrium,pop_buff_coll,J,tau);
@@ -277,7 +276,7 @@ void time_evolution(LBM_t *lbm, fields_t *fields, geometry_t *geometry, int n_st
                 }
 
                 int I_new = lexi(geometry, x);
-                int J_new = i + I_new*Q;
+                int J_new = I_new + q*N_tot;
 
                 //streaming
                 lbm->pop[J_new] = pop_buff_stream[J];
