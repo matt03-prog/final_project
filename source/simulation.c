@@ -140,3 +140,5 @@ void initialize_pop_eq(const geometry_t *g, const LBM_t *lbm, fields_t *fields) 
         }
     }
 }
+
+

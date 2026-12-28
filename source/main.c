@@ -11,8 +11,8 @@ int main(void){
     int D = 2;
     int Q = 9;
     double tau = 1.0;
-    int N_x = 32; 
-    int N_y = 32;
+    int N_x = 128; 
+    int N_y = 128;
     int N[] = {N_x, N_y};
     double k = 2.0 * 3.14159265358979 / (double)N[0];
 
@@ -49,8 +49,10 @@ int main(void){
     }
 
     initialize_pop_eq(&geometry, &lbm, &fields);
-
-    time_evolution(&lbm, &fields, &geometry, n_steps);
+    
+    for (int n = 0; n < 10; n++){
+        time_evolution(&lbm, &fields, &geometry, n_steps);
+    }
 
     destroy_LBM(&lbm);
     destroy_geometry(&geometry);
