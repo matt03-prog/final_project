@@ -31,12 +31,19 @@ void time_evolution(const LBM_t *lbm, fields_t *fields, const geometry_t *g, int
             exit(EXIT_FAILURE);
     }
 
+    double mass = 0;
+
     for (int step = 0; step < n_steps; step++){
 
         //calcolo di rho e u
         macroscopic_fields(fields, g, lbm);        
 
         for (int I = 0; I < N_tot; I++){
+            
+
+            if ( step % 100 == 0){
+                mass += fields->rho[I];
+             }else{mass=0;}
 
             for (int q = 0; q < Q; q++){
 
@@ -45,7 +52,10 @@ void time_evolution(const LBM_t *lbm, fields_t *fields, const geometry_t *g, int
 
             }
         }
-
+        
+        if ( step % 100 == 0){
+            printf("%.12f\n",mass);
+        }
         //swap di pop_next e pop
         double *temp = fields->pop;
         fields->pop = pop_next;
