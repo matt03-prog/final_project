@@ -18,6 +18,5 @@ double equilibrium(const double rho_I, const double w_q, const double cu, const 
 void create_LBM(int D, int Q, double tau, LBM_t *lbm); // creazione della struttura LBM
 void destroy_LBM(LBM_t *lbm); //distruzione della struttura LBM
 double op_BGK(const double f_eqJ, double const f_popJ, const double omega); //definizione dell'operatore BGK
-void time_evolution(LBM_t *lbm, fields_t *fields, geometry_t *geometry, int n_steps); // evoluzione temporale LBM
 
 #endif

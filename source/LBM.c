@@ -203,69 +203,7 @@ double equilibrium(const double rho_I, const double w_q, const double cu, const 
 }
 
 double op_BGK(const double f_eqJ, const double f_popJ, const double omega) {
-    return -omega * (f_popJ - f_eqJ);
+    return -omega * (f_popJ - f_eqJ);
 }
 
-void time_evolution(LBM_t *lbm, fields_t *fields, geometry_t *geometry, int n_steps){
 
-    //vari check
-
-    //double *f	      = (double *)malloc(sizeof(double) * lmb->Q * geometry->N_tot);
-
-    int Q = lbm->Q;
-    int N_tot = g->N_tot;
-    int DIM = Q * N_tot;
-    int D = lbm->D;
-    double tau = lbm->tau;
-    double omega = 1.0 / tau; // frequenza di rilassamento, calcoliamo una votla sola fuori da op_BGK
-
-    for (int step = 0; step < n_steps; step++){
-
-        //calcolo dei fields e di pop_eq
-
-        //qui ci metti il calcolo di rho e u
-        equilibrium(fields,lbm, geometry); //aggiornamento della pop_equilibrium
-
-        //collision + streaming
-
-        double *pop_buff_coll = (double *)malloc(sizeof(double) * DIM);
-        copy_vec(lbm_t->pop, pop_buff_coll, DIM);
-
-        double *pop_buff_stream = (double *)malloc(sizeof(double) * DIM);
-        copy_vec(lbm_t->pop, pop_buff_stream, DIM);	
-
-        for (int q = 0; q < Q; q++){
-
-            for (int I = 0; I < N_tot; I++){
-                int J = I + q*N_tot;
-
-                //collision con BGK
-                pop_buff_stream[J] = pop_buff_coll[J] + op_BGK(lbm->pop_equilibrium,pop_buff_coll,J,tau);
-
-                //Mi prendo le coordinate dell'indice spaziale I
-                int *x = (int *)malloc(D * sizeof(int));
-                inverse_lexi(geometry, I, x);
-
-                //Qui applichiamo x' = x + c_i * dt
-                double delta_t = lbm->delta_t;
-                for (int k = 0; k<D ; k++){
-
-                    //periodic boundary condition
-                    x[k] = safe_mod(x[k],geometry->N[k],delta_t * lbm->ct[i*D+k]);
-
-                }
-
-                int I_new = lexi(geometry, x);
-                int J_new = I_new + q*N_tot;
-
-                //streaming
-                lbm->pop[J_new] = pop_buff_stream[J];
-
-            }
-        }
-    }
-
-    free(pop_buff_coll);
-    free(pop_buff_stream);
-
-}
