@@ -1,0 +1,13 @@
+//Lattice parameters
+D = 2 
+N_x = 128 
+N_y = 128 
+delta_x = 1.0
+
+
+//LBM parameters 
+Q = 9 
+delta_t = 1.0 
+tau = 1.0
+
+

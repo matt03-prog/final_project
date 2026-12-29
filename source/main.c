@@ -6,6 +6,8 @@
 #include "fields.h"
 #include <math.h>
 
+//modificare in modo che legge i campi inizializzati dal file fields_init.in e i parametri da parameters.in
+
 int main(void){
 
     int D = 2;
@@ -43,9 +45,19 @@ int main(void){
             fields.rho[index] = rho0;
 
             fields.u[index] = U0 * cos(k * x) * sin(k * y);
-            fields.u[index + geometry.N_tot] = U0 * sin(k * x) * cos(k * y);
+            fields.u[index + geometry.N_tot] = -U0 * sin(k * x) * cos(k * y);
         }
 
+    }
+    
+    double mass0 = 0; 
+
+    for (int I = 0; I < geometry.N_tot; I++) {
+        if (fields.rho[I] <= 0) {
+            fprintf(stderr, "Error: density must be positive.\n");
+            exit(EXIT_FAILURE);
+        }
+        mass0 += fields.rho[I];
     }
 
     initialize_pop_eq(&geometry, &lbm, &fields);
